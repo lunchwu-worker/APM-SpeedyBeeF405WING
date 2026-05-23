@@ -20,6 +20,7 @@
 #include "AP_MSP_Telem_Generic.h"
 #include "AP_MSP_Telem_DJI.h"
 #include "AP_MSP_Telem_DisplayPort.h"
+#include "AP_MSP_Telem_Configurator.h"
 
 #include <AP_Notify/AP_Notify.h>
 
@@ -70,6 +71,8 @@ bool AP_MSP::init_backend(uint8_t backend_idx, AP_HAL::UARTDriver *uart, AP_Seri
     } else if (protocol == AP_SerialManager::SerialProtocol_MSP_DisplayPort) {
         _backends[backend_idx] = NEW_NOTHROW AP_MSP_Telem_DisplayPort(uart);
 #endif
+    } else if (protocol == AP_SerialManager::SerialProtocol_MSP_BFCompat) {
+        _backends[backend_idx] = NEW_NOTHROW AP_MSP_Telem_Configurator(uart);
     } else {
         return false;
     }
@@ -94,6 +97,7 @@ void AP_MSP::init()
 #if HAL_WITH_MSP_DISPLAYPORT
         AP_SerialManager::SerialProtocol_MSP_DisplayPort,
 #endif
+        AP_SerialManager::SerialProtocol_MSP_BFCompat,
     };
 
     for (const auto msp_protocol: msp_protocols) {

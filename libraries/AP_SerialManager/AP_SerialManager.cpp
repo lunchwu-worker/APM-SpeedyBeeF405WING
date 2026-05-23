@@ -563,6 +563,7 @@ void AP_SerialManager::init()
                 case SerialProtocol_MSP:
                 case SerialProtocol_DJI_FPV:
                 case SerialProtocol_MSP_DisplayPort:
+                case SerialProtocol_MSP_BFCompat:
                     // baudrate defaults to 115200
                     state[i].baud.set_default(AP_SERIALMANAGER_MSP_BAUD/1000);
                     uart->begin(state[i].baudrate(),

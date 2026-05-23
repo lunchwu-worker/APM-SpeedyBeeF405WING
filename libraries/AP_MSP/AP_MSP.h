@@ -41,6 +41,7 @@ class AP_MSP
     friend class AP_MSP_Telem_Generic;
     friend class AP_MSP_Telem_DJI;
     friend class AP_MSP_Telem_Backend;
+    friend class AP_MSP_Telem_Configurator;
 #if HAL_WITH_MSP_DISPLAYPORT
     friend class AP_MSP_Telem_DisplayPort;
     friend class AP_OSD_MSP_DisplayPort;
