@@ -132,6 +132,7 @@ extern const AP_HAL::HAL& hal;
 
 // WHOAMI values
 #define INV3_ID_ICM40605      0x33
+#define INV3_ID_ICM40608      0x39
 #define INV3_ID_ICM40609      0x3b
 #define INV3_ID_ICM42605      0x42
 #define INV3_ID_ICM42688      0x47
@@ -948,6 +949,12 @@ bool AP_InertialSensor_Invensensev3::check_whoami(void)
     uint8_t whoami = register_read(INV3REG_WHOAMI);
 
     switch (whoami) {
+    case INV3_ID_ICM40608:
+        // ICM40608 (WHOAMI 0x39) is register-compatible with the ICM42605
+        // (±16g, ±2000dps, no HiRes). Betaflight detects it via the same
+        // ICM426xx driver, so treat it as an ICM42605 here.
+        inv3_type = Invensensev3_Type::ICM42605;
+        return true;
     case INV3_ID_ICM40609:
         inv3_type = Invensensev3_Type::ICM40609;
         return true;
