@@ -1,0 +1,195 @@
+# hw definition file for PR_F405_BT1.5 flight controller
+# MCU: APM32F407 (STM32F405 compatible)
+# IMU: ICM-42688-P / IIM-42652 / LSM6DSV16X on SPI2
+# Baro: BMP280 / DPS310 on I2C1
+# Mag: External on I2C1
+# Flash: PY25Q128HA (128Mbit JEDEC NOR) on SPI3
+# RC: CRSF/ELRS on USART2
+# BT: Bluetooth on UART4 (PC4 power enable)
+
+# ==================== MCU ====================
+
+MCU STM32F4xx STM32F405xx
+
+APJ_BOARD_ID 20407
+
+OSCILLATOR_HZ 8000000
+
+FLASH_SIZE_KB 1024
+FLASH_RESERVE_START_KB 64
+
+define HAL_STORAGE_SIZE 15360
+STORAGE_FLASH_PAGE 1
+define AP_FLASHSTORAGE_F4_SINGLE_WRITE 1
+
+define STM32_ST_USE_TIMER 5
+define CH_CFG_ST_RESOLUTION 32
+
+# APM32F407: disable FPU lazy stacking to avoid HardFault on context switch
+define CRT0_FPCCR_INIT 0x80000000
+# APM32F407: use simplified priority model to avoid issues with BASEPRI
+define CORTEX_SIMPLIFIED_PRIORITY TRUE
+
+# ==================== LED ====================
+
+PC5 LED_BLUE OUTPUT LOW GPIO(0)
+define HAL_GPIO_A_LED_PIN 0
+
+# ==================== BUZZER ====================
+
+PA4 BUZZER OUTPUT GPIO(80) LOW
+define HAL_BUZZER_PIN 80
+define HAL_BUZZER_ON 0
+
+# ==================== USB ====================
+
+PA11 OTG_FS_DM OTG1
+PA12 OTG_FS_DP OTG1
+
+# ==================== SPI2 - IMU ====================
+
+PB13 SPI2_SCK SPI2
+PC2  SPI2_MISO SPI2
+PC3  SPI2_MOSI SPI2
+PA5  IMU_CS CS
+PB12 GYRO_DRDY INPUT
+
+# ==================== SPI3 - Flash (PY25Q128HA) ====================
+
+PB3 SPI3_SCK SPI3
+PB4 SPI3_MISO SPI3
+PB5 SPI3_MOSI SPI3
+PA15 FLASH_CS CS
+
+# ==================== I2C1 - Baro / Mag ====================
+
+I2C_ORDER I2C1
+
+PB8 I2C1_SCL I2C1
+PB9 I2C1_SDA I2C1
+
+# ==================== UARTs ====================
+
+SERIAL_ORDER OTG1 USART1 USART2 USART3 UART4 UART5 USART6
+
+# USART1 (MSP / configurator)
+PB6 USART1_TX USART1
+PB7 USART1_RX USART1
+
+# USART2 - RC input (CRSF/ELRS/SBUS)
+PA2 USART2_TX USART2 NODMA
+PA3 USART2_RX USART2 NODMA
+
+# USART3 (free / VTX)
+PC10 USART3_TX USART3
+PC11 USART3_RX USART3 NODMA
+
+# UART4 - Bluetooth (MAVLink2)
+PA0 UART4_TX UART4 NODMA
+PA1 UART4_RX UART4 NODMA
+
+# UART5 - GPS (board default)
+PC12 UART5_TX UART5 NODMA
+PD2  UART5_RX UART5 NODMA
+
+# USART6
+PC6 USART6_TX USART6
+PC7 USART6_RX USART6
+
+# ==================== ADC ====================
+
+PC1 BATT_VOLTAGE_SENS ADC1 SCALE(1)
+PC0 BATT_CURRENT_SENS ADC1 SCALE(1)
+
+define HAL_BATT_MONITOR_DEFAULT 4
+define HAL_BATT_VOLT_PIN 11
+define HAL_BATT_CURR_PIN 10
+# Matches Betaflight PR_F405-BT_v1.7: vbat 11:1 divider; current 25mV/A (BF scale 250 = mV/10A)
+define HAL_BATT_VOLT_SCALE 11.0
+define HAL_BATT_CURR_SCALE 40.0
+
+# ==================== PWM / Motor / Servo Outputs ====================
+
+PC8  TIM8_CH3  TIM8  PWM(1) GPIO(50) BIDIR
+PC9  TIM8_CH4  TIM8  PWM(2) GPIO(51)
+PA9  TIM1_CH2  TIM1  PWM(3) GPIO(52) BIDIR
+PA10 TIM1_CH3  TIM1  PWM(4) GPIO(53)
+PB14 TIM12_CH1 TIM12 PWM(5) GPIO(54) NODMA
+PB15 TIM12_CH2 TIM12 PWM(6) GPIO(55) NODMA
+PA8  TIM1_CH1  TIM1  PWM(7) GPIO(56)
+PB0  TIM3_CH3  TIM3  PWM(8) GPIO(57)
+
+PA6  TIM13_CH1 TIM13 PWM(9)  GPIO(58) NODMA
+PB1  TIM3_CH4  TIM3  PWM(10) GPIO(59) NODMA
+
+# LED strip pad, not enabled by default: a NeoPixel on TIM3 blocks servo outputs 8 and 10
+PA7  TIM3_CH2  TIM3  PWM(11) GPIO(60)
+
+define STM32_PWM_USE_ADVANCED TRUE
+
+# ==================== DMA ====================
+
+DMA_NOSHARE SPI2* TIM1_UP TIM8_UP
+DMA_PRIORITY TIM1_UP TIM8_UP SPI2* SPI3*
+
+# ==================== SPI Devices ====================
+
+SPIDEV icm42688  SPI2 DEVID1 IMU_CS   MODE3 2*MHZ 8*MHZ
+SPIDEV dataflash SPI3 DEVID1 FLASH_CS MODE3 32*MHZ 32*MHZ
+
+# ==================== IMU ====================
+
+IMU Invensensev3 SPI:icm42688 ROTATION_ROLL_180
+IMU LSM6DSV SPI:icm42688 ROTATION_ROLL_180
+
+define HAL_DEFAULT_INS_FAST_SAMPLE 1
+
+# ==================== Barometer ====================
+
+BARO BMP280 I2C:0:0x76
+BARO BMP280 I2C:0:0x77
+BARO DPS310 I2C:0:0x76
+BARO DPS310 I2C:0:0x77
+
+define AP_BARO_BACKEND_DEFAULT_ENABLED 0
+define AP_BARO_BMP280_ENABLED 1
+define AP_BARO_DPS280_ENABLED 1
+define HAL_BARO_ALLOW_INIT_NO_BARO 1
+
+# ==================== Compass ====================
+
+define ALLOW_ARM_NO_COMPASS
+define AP_COMPASS_PROBING_ENABLED 1
+define HAL_I2C_INTERNAL_MASK 0
+define HAL_COMPASS_AUTO_ROT_DEFAULT 2
+
+# ==================== Flash Logging ====================
+
+define HAL_LOGGING_DATAFLASH_ENABLED 1
+
+# ==================== OSD (MSP DisplayPort) ====================
+
+define OSD_ENABLED 1
+define HAL_OSD_TYPE_DEFAULT 5
+
+# ==================== Bluetooth Power (PC4) ====================
+# Active-low: LOW = BT module ON (P-MOSFET gate control)
+
+PC4 PINIO1 OUTPUT GPIO(81) LOW
+define RELAY1_PIN_DEFAULT 81
+
+# ==================== Camera Switch (PC13) ====================
+
+PC13 PINIO2 OUTPUT GPIO(82) LOW
+define RELAY2_PIN_DEFAULT 82
+
+# ==================== Misc ====================
+
+include ../include/minimize_fpv_osd.inc
+
+# BF SERVO1 (PA6) and SERVO2 (PB1) are outputs 9 and 10. Re-enable the
+# servo gimbal backend removed by minimize_common.inc.
+undef HAL_MOUNT_ENABLED
+define HAL_MOUNT_ENABLED 1
+define AP_MOUNT_BACKEND_DEFAULT_ENABLED 0
+define HAL_MOUNT_SERVO_ENABLED 1

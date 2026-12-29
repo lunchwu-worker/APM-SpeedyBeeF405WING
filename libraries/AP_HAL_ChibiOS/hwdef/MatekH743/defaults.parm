@@ -1,0 +1,5 @@
+# ELRS on physical USART6 (ArduPilot SERIAL7).
+# Keep all receiver protocols enabled and use the ELRS 420000 baud bootstrap.
+RC_PROTOCOLS 1
+RC_OPTIONS 8224
+SERIAL7_OPTIONS 0

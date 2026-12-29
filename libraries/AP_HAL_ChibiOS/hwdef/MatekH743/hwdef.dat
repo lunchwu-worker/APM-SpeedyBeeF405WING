@@ -101,6 +101,15 @@ define HAL_GPIO_B_LED_PIN 90
 # order of UARTs (and USB)
 SERIAL_ORDER OTG1 UART7 USART1 USART2 USART3 UART8 UART4 USART6 OTG2
 
+# default serial functions, using ArduPilot SERIALx numbering from SERIAL_ORDER
+define DEFAULT_SERIAL1_PROTOCOL SerialProtocol_MAVLink2  # UART7, TELEM1
+define DEFAULT_SERIAL2_PROTOCOL SerialProtocol_MAVLink2  # USART1, TELEM2
+define DEFAULT_SERIAL3_PROTOCOL SerialProtocol_GPS       # USART2, GPS
+define DEFAULT_SERIAL4_PROTOCOL SerialProtocol_None      # USART3
+define DEFAULT_SERIAL5_PROTOCOL SerialProtocol_None      # UART8
+define DEFAULT_SERIAL6_PROTOCOL SerialProtocol_None      # UART4
+define DEFAULT_SERIAL7_PROTOCOL SerialProtocol_RCIN      # USART6, receiver
+
 # USART1 (telem2)
 PA10 USART1_RX USART1
 PA9  USART1_TX USART1
@@ -219,6 +228,7 @@ define HAL_OS_FATFS_IO 1
 # setup for OSD
 define OSD_ENABLED 1
 define HAL_OSD_TYPE_DEFAULT 1
+define A7456HD_27MHZ_CLOCK_INIT 1
 ROMFS_WILDCARD libraries/AP_OSD/fonts/font*.bin
 
 # build ABIN for flash-from-bootloader support:

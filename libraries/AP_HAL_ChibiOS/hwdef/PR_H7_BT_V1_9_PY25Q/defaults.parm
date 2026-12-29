@@ -1,0 +1,25 @@
+# Defaults matching BF ABCD_PY25Q peripheral assignments.
+
+# UART1: onboard Bluetooth/MSP-compatible configurator.
+SERIAL1_PROTOCOL 50
+SERIAL1_BAUD 115
+
+# UART2: CRSF/ELRS receiver.
+SERIAL2_PROTOCOL 23
+
+# UART3: free/VTX telemetry.
+SERIAL3_PROTOCOL -1
+
+# UART4: free. Set SERIAL4_PROTOCOL 42 and OSD_TYPE 5 for an HD VTX.
+SERIAL4_PROTOCOL -1
+OSD_TYPE 1
+
+# UART5: GPS.
+SERIAL5_PROTOCOL 5
+
+# UART6 is RX only (BF ESCSERIAL_PIN PC7).
+SERIAL6_PROTOCOL 16
+
+# BF LED strip is ArduPilot output 11.
+SERVO11_FUNCTION 120
+NTF_LED_LEN 4

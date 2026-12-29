@@ -1,0 +1,21 @@
+# Defaults for PR_H7-BT v1.8 public. Logs are on the SPI microSD.
+
+# UART1: onboard Bluetooth module, MAVLink2 for Mission Planner/QGC.
+SERIAL1_PROTOCOL 2
+SERIAL1_BAUD 115
+
+# UART2: CRSF/ELRS receiver.
+SERIAL2_PROTOCOL 23
+
+# UART3: free/VTX telemetry.
+SERIAL3_PROTOCOL -1
+
+# UART4: MSP DisplayPort HD OSD.
+SERIAL4_PROTOCOL 42
+OSD_TYPE 5
+
+# UART5: GPS.
+SERIAL5_PROTOCOL 5
+
+# UART6 RX is BF ESCSERIAL_PIN PC7.
+SERIAL6_PROTOCOL 16

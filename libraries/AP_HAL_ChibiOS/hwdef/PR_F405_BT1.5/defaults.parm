@@ -1,0 +1,13 @@
+# Serial Port defaults
+# SERIAL1 = USART1 (Bluetooth, MAVLink2; protocol 50 is IOMCU on 4.7 and the MSP BF-compat backend is not ported)
+SERIAL1_PROTOCOL 2
+SERIAL1_BAUD 115
+# SERIAL2 = USART2 (RC Input CRSF/ELRS)
+SERIAL2_PROTOCOL 23
+# SERIAL3 = USART3 (free; GPS moved to SERIAL5 to match board layout)
+SERIAL3_PROTOCOL -1
+# SERIAL4 = UART4 (MSP DisplayPort for DJI OSD)
+SERIAL4_PROTOCOL 42
+OSD_TYPE 5
+# SERIAL5 = UART5 (GPS)
+SERIAL5_PROTOCOL 5
