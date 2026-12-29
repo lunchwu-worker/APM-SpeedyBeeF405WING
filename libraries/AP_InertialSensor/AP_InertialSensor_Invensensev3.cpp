@@ -134,12 +134,15 @@ extern const AP_HAL::HAL& hal;
 
 // WHOAMI values
 #define INV3_ID_ICM40605      0x33
+#define INV3_ID_ICM40607      0x38
+#define INV3_ID_ICM40608      0x39
 #define INV3_ID_ICM40609      0x3b
 #define INV3_ID_ICM42605      0x42
 #define INV3_ID_ICM42688_P    0x47
 #define INV3_ID_ICM42688_V    0xDB
 #define INV3_ID_IIM42652      0x6f
 #define INV3_ID_IIM42653      0x56
+#define INV3_ID_ICM42607      0x60
 #define INV3_ID_ICM42670      0x67
 #define INV3_ID_ICM45686      0xE9
 
@@ -1005,6 +1008,13 @@ bool AP_InertialSensor_Invensensev3::check_whoami(void)
     uint8_t whoami = register_read(INV3REG_WHOAMI);
 
     switch (whoami) {
+    case INV3_ID_ICM40607:
+    case INV3_ID_ICM40608:
+        // ICM40607/ICM40608 are register-compatible with the ICM42605
+        // (±16g, ±2000dps, no HiRes). Betaflight detects the ICM40608 via the
+        // same ICM426xx driver, so treat both as an ICM42605 here.
+        inv3_type = Invensensev3_Type::ICM42605;
+        return true;
     case INV3_ID_ICM40609:
         inv3_type = Invensensev3_Type::ICM40609;
         return true;
@@ -1024,6 +1034,7 @@ bool AP_InertialSensor_Invensensev3::check_whoami(void)
     case INV3_ID_IIM42653:
         inv3_type = Invensensev3_Type::IIM42653;
         return true;
+    case INV3_ID_ICM42607:
     case INV3_ID_ICM42670:
         inv3_type = Invensensev3_Type::ICM42670;
         return true;
@@ -1090,7 +1101,19 @@ bool AP_InertialSensor_Invensensev3::hardware_init(void)
     // initially run the bus at low speed
     dev->set_speed(AP_HAL::Device::SPEED_LOW);
 
-    if (!check_whoami()) {
+    bool whoami_ok = check_whoami();
+    // some ICM-4xxxx parts (e.g. ICM40608) do not answer the first SPI
+    // transactions after power up. Betaflight soft resets them and polls
+    // WHOAMI for up to 20ms, so do the same before giving up
+    for (uint8_t tries = 0; !whoami_ok && tries < 20 && dev->bus_type() == AP_HAL::Device::BUS_TYPE_SPI; tries++) {
+        if (tries == 0) {
+            register_write(INV3REG_BANK_SEL, 0);
+            register_write(INV3REG_DEVICE_CONFIG, 0x01);
+        }
+        hal.scheduler->delay(1);
+        whoami_ok = check_whoami();
+    }
+    if (!whoami_ok) {
         return false;
     }
 
