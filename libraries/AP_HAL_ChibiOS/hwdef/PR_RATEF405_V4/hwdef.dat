@@ -1,6 +1,6 @@
 # hw definition file for PR_RATEF405_V4 flight controller
 # MCU: STM32F405RGT6
-# IMU: ICM-42688-P / IIM-42652 on SPI2
+# IMU: ICM-42688-P / IIM-42652 / LSM6DSV16X on SPI2
 # Baro: BMP280 / DPS310 on I2C1
 # Mag: External HMC5883 / QMC5883 on I2C1
 # Flash: PY25Q128HA (128Mbit JEDEC NOR) on SPI3
@@ -30,11 +30,10 @@ PC5 LED_BLUE OUTPUT LOW GPIO(0)
 define HAL_GPIO_A_LED_PIN 0
 
 # ==================== BUZZER ====================
-# BF config: BEEPER_INVERTED (active low)
+# BF config: BEEPER_INVERTED, i.e. pin driven high to beep (active high)
 
 PB1 BUZZER OUTPUT GPIO(80) LOW
 define HAL_BUZZER_PIN 80
-define DEFAULT_BUZZ_ON_LVL 0
 
 # ==================== USB ====================
 
@@ -119,14 +118,14 @@ ADC1_DMA_OPT 0
 #   Motor2: PC9  -> TIM8_CH4  (DShot via DMA2)
 #   Motor3: PA9  -> TIM1_CH2  (DShot via DMA2)
 #   Motor4: PA10 -> TIM1_CH3  (DShot via DMA2)
-#   LED/Servo: PB0 -> TIM3_CH3 (NODMA, SPI3 DMA conflict)
+#   LED strip: PB0 -> TIM3_CH3 (needs TIM3_UP DMA for NeoPixel)
 
 PC8  TIM8_CH3  TIM8 PWM(1) GPIO(50) BIDIR
 PC9  TIM8_CH4  TIM8 PWM(2) GPIO(51)
 PA9  TIM1_CH2  TIM1 PWM(3) GPIO(52) BIDIR
 PA10 TIM1_CH3  TIM1 PWM(4) GPIO(53)
 
-PB0  TIM3_CH3  TIM3 PWM(5) GPIO(54) NODMA
+PB0  TIM3_CH3  TIM3 PWM(5) GPIO(54)
 
 define STM32_PWM_USE_ADVANCED TRUE
 
@@ -145,6 +144,7 @@ SPIDEV dataflash SPI3 DEVID1 FLASH_CS MODE3 32*MHZ 32*MHZ
 # BF: GYRO_1_ALIGN CW0_DEG = ROTATION_NONE
 
 IMU Invensensev3 SPI:icm42688 ROTATION_NONE
+IMU LSM6DSV SPI:icm42688 ROTATION_NONE
 
 define HAL_DEFAULT_INS_FAST_SAMPLE 1
 

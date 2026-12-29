@@ -1,7 +1,3 @@
-# LED strip on PWM11
-NTF_LED_LEN,4
-SERVO11_FUNCTION,120
-
 # Serial Port defaults
 # SERIAL1 = USART1 (Bluetooth - MSP BF Compatible for SpeedyBee)
 SERIAL1_PROTOCOL 50

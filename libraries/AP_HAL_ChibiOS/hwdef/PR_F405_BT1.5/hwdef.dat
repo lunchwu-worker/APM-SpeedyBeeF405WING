@@ -37,9 +37,9 @@ define HAL_GPIO_A_LED_PIN 0
 
 # ==================== BUZZER ====================
 
+# BF BEEPER_INVERTED: push-pull, high = on
 PA4 BUZZER OUTPUT GPIO(80) LOW
 define HAL_BUZZER_PIN 80
-define HAL_BUZZER_ON 0
 
 # ==================== USB ====================
 
@@ -65,8 +65,9 @@ PA15 FLASH_CS CS
 
 I2C_ORDER I2C1
 
-PB8 I2C1_SCL I2C1
-PB9 I2C1_SDA I2C1
+# BF USE_I2C_PULLUP: internal pull-ups enabled
+PB8 I2C1_SCL I2C1 PULLUP
+PB9 I2C1_SDA I2C1 PULLUP
 
 # ==================== UARTs ====================
 
@@ -122,7 +123,7 @@ PB0  TIM3_CH3  TIM3  PWM(8) GPIO(57)
 PA6  TIM13_CH1 TIM13 PWM(9)  GPIO(58) NODMA
 PB1  TIM3_CH4  TIM3  PWM(10) GPIO(59) NODMA
 
-# LED strip
+# LED strip pad, not enabled by default: a NeoPixel on TIM3 blocks servo outputs 8 and 10
 PA7  TIM3_CH2  TIM3  PWM(11) GPIO(60)
 
 define STM32_PWM_USE_ADVANCED TRUE
@@ -170,7 +171,7 @@ define HAL_LOGGING_DATAFLASH_ENABLED 1
 # ==================== OSD (MSP DisplayPort) ====================
 
 define OSD_ENABLED 1
-define HAL_OSD_TYPE_DEFAULT 3
+define HAL_OSD_TYPE_DEFAULT 5
 
 # ==================== Bluetooth Power (PC4) ====================
 # Active-low: LOW = BT module ON (P-MOSFET gate control)
@@ -186,5 +187,12 @@ define RELAY2_PIN_DEFAULT 82
 # ==================== Misc ====================
 
 include ../include/minimize_fpv_osd.inc
+
+# BF SERVO1 (PA6) and SERVO2 (PB1) are outputs 9 and 10. Re-enable the
+# servo gimbal backend removed by minimize_common.inc.
+undef HAL_MOUNT_ENABLED
+define HAL_MOUNT_ENABLED 1
+define AP_MOUNT_BACKEND_DEFAULT_ENABLED 0
+define HAL_MOUNT_SERVO_ENABLED 1
 
 define DEFAULT_NTF_LED_TYPES 257
